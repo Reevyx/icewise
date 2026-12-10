@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self'  'wasm-unsafe-eval'; default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://server.arcgisonline.com https://*.tile.openstreetmap.org; font-src 'self'; connect-src 'self' blob: data: https://astra-icewise.rone-robot.workers.dev https://icewise-acceso.rone-robot.workers.dev https://0.peerjs.com wss://0.peerjs.com; media-src 'self' blob: mediastream:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KILLA · Astronauta</title>
+  <meta name="theme-color" content="#0b0c14">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23ededf3' stroke-width='2'/%3E%3Ccircle cx='19' cy='16' r='8' fill='%23ededf3'/%3E%3C/svg%3E">
+  <style>
+    :root { --fondo: #0b0c14; --tinta: #ededf3; --gris: #9aa0b8; --linea: rgba(237, 237, 243, .12); --cobalto: #5266eb; --cobalto-300: #a9b6ff; --c: #8fa0ff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: radial-gradient(120% 80% at 50% 0%, #161a33 0%, var(--fondo) 60%); color: var(--tinta);
+      font: 16px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { max-width: 460px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; min-height: 100svh; }
+    header { display: flex; align-items: center; justify-content: space-between; }
+    .marca { display: inline-flex; align-items: center; gap: 10px; letter-spacing: .14em; font-weight: 500; font-size: 14px; }
+    .marca svg { width: 24px; height: 24px; }
+    .estado { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--gris); }
+    .estado i { width: 8px; height: 8px; border-radius: 50%; background: #ffb86b; }
+    .estado.es-ok i { background: #6be3c4; box-shadow: 0 0 0 0 rgba(107, 227, 196, .6); animation: late 1.8s ease-out infinite; }
+    .estado.es-error i { background: #ff7f8a; }
+    @keyframes late { to { box-shadow: 0 0 0 10px rgba(107, 227, 196, 0); } }
+    .k { margin: 6px 0 0; font: 500 12px/1 ui-monospace, Consolas, monospace; letter-spacing: .14em; color: var(--cobalto-300); text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: 28px; line-height: 1.1; letter-spacing: -.01em; }
+    .p { margin: 0; color: #c9cde0; font-size: 15px; }
+    .tarjeta { border: 1px solid var(--linea); border-radius: 18px; background: rgba(255, 255, 255, .035); padding: 16px; }
+    .dist { text-align: center; padding: 22px 16px; position: relative; overflow: hidden; }
+    .dist::before { content: ""; position: absolute; inset: -40% -20% auto; height: 120%; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); opacity: .5; pointer-events: none; }
+    .dist small { display: block; color: var(--gris); font-size: 13px; position: relative; }
+    .dist b { display: block; font: 600 56px/1.05 ui-monospace, Consolas, monospace; letter-spacing: -.02em; margin: 6px 0; position: relative; }
+    .dist b i { font-style: normal; font-size: 22px; color: var(--gris); margin-left: 4px; }
+    label { display: block; font-size: 13px; color: var(--gris); margin-bottom: 6px; }
+    .fila { display: flex; gap: 10px; align-items: center; }
+    .color { width: 26px; height: 26px; border-radius: 50%; background: var(--c); flex: none; box-shadow: 0 0 16px var(--c); }
+    input { flex: 1; min-width: 0; font: inherit; color: var(--tinta); background: rgba(0, 0, 0, .3); border: 1px solid var(--linea); border-radius: 12px; padding: 11px 13px; }
+    input:focus { outline: 2px solid var(--cobalto); outline-offset: 1px; }
+    button { font: inherit; font-weight: 600; width: 100%; border-radius: 14px; padding: 15px 18px; cursor: pointer; border: 1px solid transparent; transition: transform .15s, background-color .2s, opacity .2s; }
+    button:active { transform: scale(.98); }
+    button:disabled { opacity: .45; cursor: default; }
+    .primario { background: var(--cobalto); color: #fff; }
+    .primario.es-on { background: transparent; border-color: rgba(237, 237, 243, .3); color: var(--tinta); }
+    .secundario { background: transparent; color: var(--tinta); border-color: var(--linea); }
+    #sonar.es-pide { border-color: var(--cobalto-300); box-shadow: 0 0 0 3px rgba(82, 102, 235, .35); }
+    #sonar.es-on { border-color: rgba(107, 227, 196, .5); color: #c8f5e8; }
+    .ayuda { margin: 8px 0 0; font-size: 12.5px; color: var(--gris); }
+    .barra { height: 4px; border-radius: 4px; background: var(--linea); overflow: hidden; margin-top: 10px; display: none; }
+    .barra i { display: block; height: 100%; width: 0; background: var(--cobalto-300); transition: width .3s linear; }
+    .gps { font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--gris); }
+    .aviso { font-size: 13px; color: #ffd0a0; }
+    .permiso { border-color: rgba(255, 200, 140, .35); background: rgba(255, 184, 107, .06); }
+    .perm-t { display: block; font-size: 15px; margin-bottom: 8px; }
+    .perm-pasos { margin: 0; padding-left: 20px; display: grid; gap: 7px; font-size: 14px; color: #dfe3f2; }
+    .perm-pasos b { color: #fff; }
+    .perm-bot { display: grid; gap: 8px; margin-top: 12px; }
+    .perm-bot button { padding: 12px; }
+    .mapa { height: 320px; border-radius: 12px; overflow: hidden; background: #05060a; }
+    .mapa .leaflet-tile-pane { filter: saturate(.8) brightness(.8); }
+    .mapa .leaflet-control-attribution { font-size: 9px; background: rgba(6, 8, 16, .6); color: #9aa0b8; }
+    .mk-yo i { position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 3px solid #fff; box-shadow: 0 0 16px var(--c); }
+    .mk-est i { position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--cobalto-300); background: rgba(82, 102, 235, .35); box-shadow: 0 0 18px rgba(120, 140, 255, .9); }
+    footer { margin-top: auto; font-size: 12px; color: #7a8098; text-align: center; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="marca"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#ededf3" stroke-width="1.4"/><circle cx="16" cy="16" r="9" fill="none" stroke="#ededf3" stroke-width="1.4" opacity=".5"/><circle cx="19.5" cy="16" r="5" fill="#ededf3"/></svg>KILLA</span>
+    <span class="estado" id="estado"><i></i><b>…</b></span>
+  </header>
+  <div>
+    <p class="k" data-t="k"></p>
+    <h1 data-t="h"></h1>
+  </div>
+  <p class="p" data-t="p"></p>
+
+  <section class="tarjeta dist" aria-live="polite">
+    <small data-t="distT"></small>
+    <b id="dist">—<i>m</i></b>
+    <small id="distS"></small>
+  </section>
+
+  <section class="tarjeta">
+    <label for="nombre" data-t="nombreT"></label>
+    <div class="fila"><span class="color" aria-hidden="true"></span><input id="nombre" maxlength="24" autocomplete="off"></div>
+  </section>
+
+  <button type="button" class="primario" id="compartir"></button>
+  <!-- asistente: por qué no llega la ubicación y cómo activarla en ESTE celular y navegador -->
+  <section class="tarjeta permiso" id="permiso" hidden aria-live="polite">
+    <b class="perm-t" id="permT"></b>
+    <ol class="perm-pasos" id="permPasos"></ol>
+    <div class="perm-bot"><button type="button" class="secundario" id="reintentar"></button><button type="button" class="secundario" id="copiar" hidden></button></div>
+  </section>
+  <!-- sin GPS: marcar la posición tocando el mapa -->
+  <button type="button" class="secundario" id="manual"></button>
+  <section class="tarjeta mapa-caja" id="mapaCaja" hidden>
+    <p class="ayuda" data-t="manualAyuda" style="margin:0 0 10px"></p>
+    <div id="mapa" class="mapa"></div>
+  </section>
+  <section class="tarjeta">
+    <button type="button" class="secundario" id="fijar"></button>
+    <div class="barra" id="barra"><i></i></div>
+    <p class="ayuda" data-t="fijarAyuda"></p>
+  </section>
+
+  <p class="gps" id="gps"></p>
+  <p class="aviso" id="aviso" hidden></p>
+  <footer data-t="pie"></footer>
+</main>
+<script src="assets/vendor/peerjs.min.js"></script>
+<script src="js/sonar.js?v=20261125a"></script>
+<script src="js/movil.js?v=20261125a"></script>
+</body>
+</html>
